@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tier Master OS</title>
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== GLASSMORPHISM EFFECT ===== */
+        .glass {
+            background: rgba(20, 20, 35, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(167, 139, 250, 0.1);
+            border-radius: 12px;
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #a78bfa;
+            margin-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            margin-bottom: 0.5rem;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(167, 139, 250, 0.1);
+            color: #a78bfa;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(167, 139, 250, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== STORAGE BAR ===== */
+        .storage-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(20, 20, 35, 0.4);
+            border-radius: 8px;
+        }
+
+        .storage-label {
+            font-size: 0.85rem;
+            color: #888;
+            min-width: 100px;
+        }
+
+        .storage-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(50, 50, 70, 0.8);
+            border-radius: 3px;
+            overflow: hidden;
+            max-width: 300px;
+        }
+
+        .storage-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a78bfa 0%, #ec4899 100%);
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .storage-percentage {
+            font-size: 0.85rem;
+            color: #a78bfa;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #e0e0e0;
+            transform: rotate(90deg);
+        }
+
+        /* ===== FORM INPUTS ===== */
+        input[type="text"],
+        input[type="url"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background: rgba(50, 50, 70, 0.5);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        input[type="file"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .mt-3 {
+            margin-top: 1.5rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .gap-1 {
+            gap: 0.5rem;
+        }
+
+        .gap-2 {
+            gap: 1rem;
+        }
+
+        /* ===== ITEM CARD STYLES ===== */
+        .item-card {
+            position: relative;
+            width: 120px;
+            height: 160px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .item-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+        }
+
+        .item-card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+        }
+
+        .item-card-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .item-card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%);
+            padding: 0.75rem;
+            color: white;
+            font-size: 0.75rem;
+        }
+
+        .item-card-overlay h4 {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .item-card-overlay p {
+            margin: 0.25rem 0 0 0;
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .item-card-menu {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: none;
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .item-card-menu:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        /* ===== CONTEXT MENU ===== */
+        .context-menu {
+            position: fixed;
+            background: rgba(20, 20, 35, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem 0;
+            z-index: 2001;
+            min-width: 180px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.15s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .context-menu-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(167, 139, 250, 0.1);
+            color: #a78bfa;
+        }
+
+        .context-menu-item.danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* ===== FAB BUTTON ===== */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.4);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(236, 72, 153, 0.5);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== TIER ITEMS CONTAINER ===== */
+        .tier-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem;
+            min-height: 180px;
+            background: rgba(30, 30, 50, 0.3);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .tier-items-empty {
+            width: 100%;
+            text-align: center;
+            color: #666;
+            padding: 2rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* ===== IMAGE PREVIEW ===== */
+        .image-preview {
+            width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            border: 1px solid rgba(167, 139, 250, 0.2);
+        }
+
+        /* ===== FORM SECTION ===== */
+        .form-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(167, 139, 250, 0.1);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 0.9rem;
+            color: #a78bfa;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== DRAG & DROP STYLES ===== */
+        .item-card.dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        .tier-items.drag-over {
+            background: rgba(167, 139, 250, 0.15);
+            border: 2px dashed rgba(167, 139, 250, 0.4);
+            box-shadow: inset 0 0 12px rgba(167, 139, 250, 0.1);
+        }
+
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 2000;
+            opacity: 0.8;
+        }
+
+        .drag-ghost-card {
+            width: 120px;
+            height: 160px;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(236, 72, 153, 0.5);
+            transform: rotate(5deg);
+        }
+
+        /* ===== TOUCH-FRIENDLY ADJUSTMENTS ===== */
+        @media (max-width: 768px) {
+            button {
+                min-height: 48px;
+                min-width: 48px;
+            }
+
+            .fab {
+                bottom: 1rem;
+                right: 1rem;
+                width: 52px;
+                height: 52px;
+                font-size: 1.3rem;
+            }
+
+            .item-card {
+                width: 100px;
+                height: 140px;
+            }
+
+            .tier-items {
+                gap: 0.75rem;
+                padding: 0.75rem;
+            }
+
+            .context-menu {
+                min-width: 160px;
+            }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            button {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .storage-bar-container {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .storage-bar {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Storage Bar -->
+        <div class="storage-bar-container">
+            <span class="storage-label">Storage Used:</span>
+            <div class="storage-bar">
+                <div class="storage-bar-fill" id="storageBarFill"></div>
+            </div>
+            <span class="storage-percentage" id="storagePercentage">0%</span>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="content-area" id="contentArea"></div>
+    </div>
+
+    <!-- Create Folder Modal -->
+    <div class="modal" id="createFolderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Folder</h2>
+                <button class="modal-close" onclick="closeModal('createFolderModal')">×</button>
+            </div>
+            <div>
+                <label for="folderNameInput">Folder Name</label>
+                <input type="text" id="folderNameInput" placeholder="Enter folder name..." autofocus>
+                <div class="flex gap-1">
+                    <button type="button" class="btn-primary flex-1" onclick="handleCreateFolderClick()">Create</button>
+                    <button type="button" class="btn-secondary flex-1"
+                        onclick="closeModal('createFolderModal')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div class="modal" id="addItemModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Add Item to <span id="addItemTierName"></span></h2>
+                <button class="modal-close" onclick="closeModal('addItemModal')">×</button>
+            </div>
+            <form onsubmit="handleAddItem(event)">
+                <!-- Item Details Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Item Details</div>
+                    <label for="itemNameInput">Name *</label>
+                    <input type="text" id="itemNameInput" placeholder="Enter item name..." required>
+
+                    <label for="itemSubtitleInput">Subtitle</label>
+                    <input type="text" id="itemSubtitleInput" placeholder="e.g., Author name, Best Work...">
+                </div>
+
+                <!-- Image Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Image</div>
+                    <label for="itemImageUrlInput">Image URL</label>
+                    <input type="url" id="itemImageUrlInput" placeholder="https://example.com/image.jpg">
+
+                    <label for="itemImageUpload">Or Upload Image</label>
+                    <input type="file" id="itemImageUpload" accept="image/*">
+
+                    <img id="imagePreview" class="image-preview hidden">
+                </div>
+
+                <!-- Folder Actions Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Folder Actions</div>
+                    <button type="button" class="btn-secondary" style="width: 100%; margin-bottom: 0.75rem;"
+                        onclick="exportFolderData()">📥 Export Folder</button>
+                    <button type="button" class="btn-secondary" style="width: 100%;" onclick="openImportModal()">📤
+                        Import/Merge</button>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex gap-1" style="margin-top: 1.5rem;">
+                    <button type="submit" class="btn-primary flex-1">Add Item</button>
+                    <button type="button" class="btn-secondary flex-1"
+                        onclick="closeModal('addItemModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Import Folder Data</h2>
+                <button class="modal-close" onclick="closeModal('importModal')">×</button>
+            </div>
+            <form onsubmit="handleImportFolder(event)">
+                <label for="importFileInput">Select JSON File *</label>
+                <input type="file" id="importFileInput" accept=".json" required>
+
+                <p style="color: #888; font-size: 0.9rem; margin: 1rem 0;">
+                    Imported items will be merged with existing items. Duplicates will be skipped.
+                </p>
+
+                <div class="flex gap-1">
+                    <button type="submit" class="btn-primary flex-1">Import</button>
+                    <button type="button" class="btn-secondary flex-1"
+                        onclick="closeModal('importModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import All Data Modal -->
+    <div class="modal" id="importAllModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Import All Data</h2>
+                <button class="modal-close" onclick="closeModal('importAllModal')">×</button>
+            </div>
+            <form onsubmit="handleImportAllData(event)">
+                <label for="importAllFileInput">Select Backup JSON File *</label>
+                <input type="file" id="importAllFileInput" accept=".json" required>
+
+                <p style="color: #888; font-size: 0.9rem; margin: 1rem 0;">
+                    This will import all folders from your backup. Folders with the same name will be renamed with
+                    "(Imported)" suffix to avoid conflicts.
+                </p>
+
+                <div class="flex gap-1">
+                    <button type="submit" class="btn-primary flex-1">Import All</button>
+                    <button type="button" class="btn-secondary flex-1"
+                        onclick="closeModal('importAllModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div class="modal" id="editItemModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Edit Item</h2>
+                <button class="modal-close" onclick="closeModal('editItemModal')">×</button>
+            </div>
+            <form onsubmit="handleEditItem(event)">
+                <label for="editItemNameInput">Name *</label>
+                <input type="text" id="editItemNameInput" placeholder="Enter item name..." required>
+
+                <label for="editItemSubtitleInput">Subtitle</label>
+                <input type="text" id="editItemSubtitleInput" placeholder="e.g., Author name, Best Work...">
+
+                <label for="editItemImageUrlInput">Image URL</label>
+                <input type="url" id="editItemImageUrlInput" placeholder="https://example.com/image.jpg">
+
+                <label for="editItemImageUpload">Or Upload New Image</label>
+                <input type="file" id="editItemImageUpload" accept="image/*">
+
+                <img id="editImagePreview" class="image-preview hidden">
+
+                <div class="flex gap-1">
+                    <button type="submit" class="btn-primary flex-1">Save Changes</button>
+                    <button type="button" class="btn-secondary flex-1"
+                        onclick="closeModal('editItemModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirm Action</h3>
+                <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
+            </div>
+            <p id="confirmMessage" style="margin-bottom: 1.5rem; color: #b0b0b0;"></p>
+            <div class="flex gap-1">
+                <button class="btn-danger flex-1" id="confirmYesBtn">Yes, Delete</button>
+                <button class="btn-secondary flex-1" onclick="closeModal('confirmModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB Button -->
+    <button class="fab" id="fabBtn" title="Add Item" onclick="openAddItemModal()">+</button>
+
+    <script>
+        // ===== APP STATE & CONFIGURATION =====
+        const APP_CONFIG = {
+            storageKey: 'tierMasterOS_data',
+            storageQuotaMB: 5,
+            imageMaxWidth: 250,
+            imageQuality: 0.7,
+            longPressDuration: 500
+        };
+
+        let appState = {
+            folders: [],
+            currentFolder: null,
+            currentTab: 'manga' // 'manga' or 'author'
+        };
+
+        // ===== INITIALIZATION =====
+        function initializeApp() {
+            console.log('Initializing Tier Master OS...');
+
+            // Load data from localStorage
+            loadDataFromStorage();
+
+            // Check and handle legacy data migration
+            migrateOldData();
+
+            // Render initial view
+            renderDashboard();
+
+            // Update storage bar
+            updateStorageBar();
+
+            // Setup event listeners
+            setupEventListeners();
+
+            // Detect mobile/touch device
+            const isTouchDevice = () => {
+                return (('ontouchstart' in window) ||
+                    (navigator.maxTouchPoints > 0) ||
+                    (navigator.msMaxTouchPoints > 0));
+            };
+
+            if (isTouchDevice()) {
+                console.log('Touch device detected, optimizing for mobile');
+                document.body.classList.add('touch-device');
+            }
+
+            console.log('App initialized successfully');
+        }
+
+        // ===== DATA LAYER =====
+        function loadDataFromStorage() {
+            try {
+                const stored = localStorage.getItem(APP_CONFIG.storageKey);
+                if (stored) {
+                    appState.folders = JSON.parse(stored);
+                } else {
+                    appState.folders = [];
+                }
+            } catch (error) {
+                console.error('Error loading data from storage:', error);
+                appState.folders = [];
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(appState.folders));
+                updateStorageBar();
+                console.log('Data saved to storage');
+            } catch (error) {
+                console.error('Error saving data to storage:', error);
+                if (error.name === 'QuotaExceededError') {
+                    alert('Storage quota exceeded! Please delete some items.');
+                }
+            }
+        }
+
+        function migrateOldData() {
+            // Check if there's old flat data structure in localStorage
+            const legacyKeys = Object.keys(localStorage).filter(key =>
+                key.startsWith('tierList_') || key === 'mangaTierData' || key === 'authorTierData'
+            );
+
+            if (legacyKeys.length > 0) {
+                console.log('Legacy data found. Creating backup folder...');
+
+                // Create legacy backup folder
+                const legacyFolder = {
+                    id: generateId(),
+                    name: 'Legacy Backup',
+                    data: {
+                        mangaTiers: [],
+                        authorTiers: []
+                    }
+                };
+
+                // Try to extract data from legacy storage
+                legacyKeys.forEach(key => {
+                    try {
+                        const legacyData = JSON.parse(localStorage.getItem(key));
+                        // Merge legacy data into appropriate tiers
+                        if (key.includes('manga')) {
+                            legacyFolder.data.mangaTiers = legacyData;
+                        } else if (key.includes('author')) {
+                            legacyFolder.data.authorTiers = legacyData;
+                        }
+                        localStorage.removeItem(key); // Remove old key
+                    } catch (e) {
+                        console.log(`Could not migrate key: ${key}`);
+                    }
+                });
+
+                // Add legacy folder to current folders
+                appState.folders.push(legacyFolder);
+                saveDataToStorage();
+                console.log('Legacy data migrated successfully');
+            }
+        }
+
+        // ===== ID GENERATION =====
+        function generateId() {
+            return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        }
+
+        // ===== STORAGE UTILITIES =====
+        function updateStorageBar() {
+            try {
+                let totalStorage = 0;
+
+                // Calculate total storage used
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        totalStorage += localStorage[key].length + key.length;
+                    }
+                }
+
+                // Convert to MB
+                const usedMB = (totalStorage / (1024 * 1024)).toFixed(2);
+                const quotaMB = APP_CONFIG.storageQuotaMB;
+                const percentage = Math.min(Math.round((usedMB / quotaMB) * 100), 100);
+
+                // Update UI
+                const fillElement = document.getElementById('storageBarFill');
+                const percentageElement = document.getElementById('storagePercentage');
+
+                if (fillElement) fillElement.style.width = percentage + '%';
+                if (percentageElement) percentageElement.textContent = `${percentage}%`;
+
+                // Change color if usage is high
+                if (percentage > 80) {
+                    fillElement.style.background = 'linear-gradient(90deg, #fbbf24 0%, #ef4444 100%)';
+                }
+
+                console.log(`Storage: ${usedMB}MB / ${quotaMB}MB (${percentage}%)`);
+            } catch (error) {
+                console.error('Error updating storage bar:', error);
+            }
+        }
+
+        // ===== CLIPBOARD UTILITIES =====
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification(`Copied: ${text}`);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showNotification(`Copied: ${text}`);
+            });
+        }
+
+        // ===== IMAGE COMPRESSION =====
+        async function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = (event) => {
+                    const img = new Image();
+
+                    img.onload = () => {
+                        // Create canvas
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        // Calculate new dimensions (max-width 250px)
+                        if (width > APP_CONFIG.imageMaxWidth) {
+                            height = Math.round((height * APP_CONFIG.imageMaxWidth) / width);
+                            width = APP_CONFIG.imageMaxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        // Draw and compress
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // Convert to Base64 JPEG with quality
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', APP_CONFIG.imageQuality);
+                        resolve(compressedBase64);
+                    };
+
+                    img.onerror = () => {
+                        reject(new Error('Failed to load image'));
+                    };
+
+                    img.src = event.target.result;
+                };
+
+                reader.onerror = () => {
+                    reject(new Error('Failed to read file'));
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function showNotification(message, duration = 2000) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(167, 139, 250, 0.9);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                z-index: 2000;
+                animation: slideIn 0.3s ease;
+                font-size: 0.9rem;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(400px); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Remove after duration
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, duration);
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+                // Focus first input
+                const input = modal.querySelector('input[type="text"]');
+                if (input) input.focus();
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // ===== DATA MANAGEMENT FUNCTIONS =====
+        function createFolder(folderName) {
+            const newFolder = {
+                id: generateId(),
+                name: folderName,
+                data: {
+                    mangaTiers: [],
+                    authorTiers: []
+                }
+            };
+
+            appState.folders.push(newFolder);
+            saveDataToStorage();
+            renderDashboard();
+            showNotification(`Folder "${folderName}" created successfully`);
+        }
+
+        function deleteFolder(folderId) {
+            appState.folders = appState.folders.filter(f => f.id !== folderId);
+            saveDataToStorage();
+            renderDashboard();
+        }
+
+        function getFolderById(folderId) {
+            return appState.folders.find(f => f.id === folderId);
+        }
+
+        function getTierData(folderId, tabType) {
+            const folder = getFolderById(folderId);
+            if (!folder) return [];
+            return tabType === 'manga' ? folder.data.mangaTiers : folder.data.authorTiers;
+        }
+
+        // ===== EVENT HANDLERS =====
+        function handleCreateFolderClick() {
+            const input = document.getElementById('folderNameInput');
+            const folderName = input.value.trim();
+
+            if (!folderName) {
+                showNotification('Please enter a folder name');
+                return;
+            }
+
+            createFolder(folderName);
+            closeModal('createFolderModal');
+            input.value = '';
+        }
+
+        function handleDeleteFolderClick(folderId, folderName) {
+            const confirmTitle = document.getElementById('confirmTitle');
+            const confirmMessage = document.getElementById('confirmMessage');
+            const confirmYesBtn = document.getElementById('confirmYesBtn');
+
+            confirmTitle.textContent = 'Delete Folder?';
+            confirmMessage.textContent = `Are you sure you want to delete "${folderName}"? This action cannot be undone.`;
+            confirmYesBtn.onclick = () => {
+                deleteFolder(folderId);
+                closeModal('confirmModal');
+            };
+
+            openModal('confirmModal');
+        }
+
+        // ===== VIEW FUNCTIONS =====
+        function renderDashboard() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = '';
+
+            // Hide FAB
+            const fab = document.getElementById('fabBtn');
+            if (fab) fab.style.display = 'none';
+
+            // Header
+            const header = document.createElement('div');
+            header.style.marginBottom = '2rem';
+            header.innerHTML = '<h1>Tier Master OS</h1>';
+            contentArea.appendChild(header);
+
+            // Header buttons container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.gap = '0.75rem';
+            buttonContainer.style.marginBottom = '1.5rem';
+            buttonContainer.style.flexWrap = 'wrap';
+
+            // Create Folder Button
+            const createBtn = document.createElement('button');
+            createBtn.className = 'btn-primary';
+            createBtn.textContent = '+ Create New Folder';
+            createBtn.onclick = () => openModal('createFolderModal');
+            buttonContainer.appendChild(createBtn);
+
+            // Export All Data Button
+            const exportBtn = document.createElement('button');
+            exportBtn.className = 'btn-secondary';
+            exportBtn.textContent = '💾 Export All Data';
+            exportBtn.onclick = () => exportAllData();
+            buttonContainer.appendChild(exportBtn);
+
+            // Import / Merge Button
+            const importBtn = document.createElement('button');
+            importBtn.className = 'btn-secondary';
+            importBtn.textContent = '📂 Import / Merge';
+            importBtn.onclick = () => openImportAllModal();
+            buttonContainer.appendChild(importBtn);
+
+            contentArea.appendChild(buttonContainer);
+
+            // Folders Grid or Empty State
+            if (appState.folders.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'glass flex-center';
+                emptyState.style.cssText = `
+                    flex: 1;
+                    flex-direction: column;
+                    gap: 1rem;
+                    padding: 3rem;
+                    text-align: center;
+                `;
+                emptyState.innerHTML = `
+                    <h2 style="font-size: 1.75rem; color: #888;">No Folders Yet</h2>
+                    <p style="color: #666; margin-bottom: 1rem;">Create your first folder to get started</p>
+                `;
+                contentArea.appendChild(emptyState);
+            } else {
+                const foldersGrid = document.createElement('div');
+                foldersGrid.style.cssText = `
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                    gap: 1.5rem;
+                    margin-bottom: 2rem;
+                `;
+
+                appState.folders.forEach(folder => {
+                    const folderCard = createFolderCard(folder);
+                    foldersGrid.appendChild(folderCard);
+                });
+
+                contentArea.appendChild(foldersGrid);
+            }
+        }
+
+        function createFolderCard(folder) {
+            const card = document.createElement('div');
+            card.className = 'glass';
+            card.style.cssText = `
+                padding: 1.5rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            `;
+
+            // Calculate item count
+            const itemCount = (folder.data.mangaTiers.length || 0) + (folder.data.authorTiers.length || 0);
+
+            card.innerHTML = `
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="word-break: break-word;">${folder.name}</h3>
+                    <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">${itemCount} items</p>
+                </div>
+                <div class="flex gap-1">
+                    <button class="btn-secondary flex-1" onclick="openFolder('${folder.id}')" style="text-align: center;">Open</button>
+                    <button class="btn-danger" onclick="handleDeleteFolderClick('${folder.id}', '${folder.name}')">×</button>
+                </div>
+            `;
+
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+                card.style.boxShadow = '0 12px 24px rgba(236, 72, 153, 0.2)';
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = '';
+            });
+
+            return card;
+        }
+
+        function openFolder(folderId) {
+            appState.currentFolder = folderId;
+            appState.currentTab = 'manga';
+            renderTierManager();
+        }
+
+        function renderTierManager() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = '';
+
+            // Show FAB
+            const fab = document.getElementById('fabBtn');
+            if (fab) fab.style.display = 'flex';
+
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) {
+                renderDashboard();
+                return;
+            }
+
+            // Header with Back button
+            const header = document.createElement('div');
+            header.className = 'flex-between mb-2';
+            header.style.marginBottom = '2rem';
+            header.innerHTML = `
+                <h1>${folder.name}</h1>
+                <button class="btn-secondary" onclick="backToDashboard()">← Back</button>
+            `;
+            contentArea.appendChild(header);
+
+            // Tab Switcher
+            const tabContainer = document.createElement('div');
+            tabContainer.className = 'flex gap-1 mb-2';
+            tabContainer.style.marginBottom = '2rem';
+            tabContainer.innerHTML = `
+                <button class="btn-primary" id="mangaTab" onclick="switchTab('manga')">Manga List</button>
+                <button class="btn-secondary" id="authorTab" onclick="switchTab('author')">Author List</button>
+            `;
+            contentArea.appendChild(tabContainer);
+
+            // Update tab styles
+            updateTabStyles();
+
+            // Tier Content Area
+            const tierContent = document.createElement('div');
+            tierContent.id = 'tierContent';
+            tierContent.style.flex = '1';
+            contentArea.appendChild(tierContent);
+
+            renderTierContent();
+        }
+
+        function renderTierContent() {
+            const tierContent = document.getElementById('tierContent');
+            tierContent.innerHTML = '';
+
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+
+            if (tiers.length === 0) {
+                // Empty state with two action buttons
+                const emptyContainer = document.createElement('div');
+                emptyContainer.className = 'glass flex-center';
+                emptyContainer.style.cssText = `
+                    flex-direction: column;
+                    gap: 1rem;
+                    padding: 3rem;
+                    text-align: center;
+                    min-height: 300px;
+                `;
+                emptyContainer.innerHTML = `
+                    <h2 style="color: #888;">🗂️ No Tiers Yet</h2>
+                    <p style="color: #666; margin-bottom: 1.5rem;">Start by initializing standard tiers or create your own from scratch.</p>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 350px;">
+                        <button class="btn-primary" style="width: 100%; padding: 1rem;" onclick="initializeStandardTiers()">Initialize Standard Tiers (S-F)</button>
+                        <button class="btn-secondary" style="width: 100%; padding: 1rem;" onclick="hideEmptyStateAndShowAdd()">Start from Scratch</button>
+                    </div>
+                `;
+                tierContent.appendChild(emptyContainer);
+            } else {
+                tiers.forEach((tier, index) => {
+                    const tierRow = createTierRow(tier, index, tiers.length);
+                    tierContent.appendChild(tierRow);
+                });
+
+                // Add Tier Button
+                const addTierBtn = document.createElement('button');
+                addTierBtn.className = 'btn-secondary mt-3';
+                addTierBtn.textContent = '+ Add Tier';
+                addTierBtn.onclick = openAddTierModal;
+                tierContent.appendChild(addTierBtn);
+
+                // Enable drag & drop
+                enableDragAndDrop();
+                setupTouchDrag();
+            }
+        }
+
+        function createTierRow(tier, index, totalTiers) {
+            const row = document.createElement('div');
+            row.className = 'glass';
+            row.style.cssText = `
+                padding: 1rem;
+                margin-bottom: 1rem;
+                border-left: 4px solid #a78bfa;
+            `;
+
+            const itemCount = tier.items?.length || 0;
+
+            row.innerHTML = `
+                <div class="flex-between" style="margin-bottom: 0.5rem;">
+                    <h3>${tier.name}</h3>
+                    <div class="flex gap-1">
+                        ${index > 0 ? `<button class="btn-secondary" onclick="moveTierUp('${tier.id}')">↑</button>` : ''}
+                        ${index < totalTiers - 1 ? `<button class="btn-secondary" onclick="moveTierDown('${tier.id}')">↓</button>` : ''}
+                        <button class="btn-danger" onclick="deleteTier('${tier.id}')">Delete</button>
+                    </div>
+                </div>
+                <p style="color: #888; font-size: 0.9rem;">Items: ${itemCount}</p>
+            `;
+
+            // Add items container
+            const itemsContainer = document.createElement('div');
+            itemsContainer.className = 'tier-items';
+            itemsContainer.dataset.tierId = tier.id;
+
+            if (itemCount === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'tier-items-empty';
+                emptyMsg.textContent = 'No items in this tier';
+                itemsContainer.appendChild(emptyMsg);
+            } else {
+                tier.items.forEach(item => {
+                    const card = createItemCard(tier.id, item);
+                    itemsContainer.appendChild(card);
+                });
+            }
+
+            row.appendChild(itemsContainer);
+            return row;
+        } function updateTabStyles() {
+            const mangaTab = document.getElementById('mangaTab');
+            const authorTab = document.getElementById('authorTab');
+
+            if (appState.currentTab === 'manga') {
+                mangaTab.className = 'btn-primary';
+                authorTab.className = 'btn-secondary';
+            } else {
+                mangaTab.className = 'btn-secondary';
+                authorTab.className = 'btn-primary';
+            }
+        }
+
+        function switchTab(tabType) {
+            appState.currentTab = tabType;
+            updateTabStyles();
+            renderTierContent();
+        }
+
+        function backToDashboard() {
+            appState.currentFolder = null;
+            appState.currentTab = 'manga';
+            renderDashboard();
+        }
+
+        function initializeStandardTiers() {
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) return;
+
+            const standardTiers = ['S', 'A', 'B', 'C', 'D', 'F'].map(tierName => ({
+                id: generateId(),
+                name: tierName,
+                items: []
+            }));
+
+            if (appState.currentTab === 'manga') {
+                folder.data.mangaTiers = standardTiers;
+            } else {
+                folder.data.authorTiers = standardTiers;
+            }
+
+            saveDataToStorage();
+            renderTierContent();
+            showNotification('Standard tiers initialized');
+        }
+
+        function hideEmptyStateAndShowAdd() {
+            // Hide empty state container
+            const emptyContainer = document.querySelector('.flex-center');
+            if (emptyContainer) {
+                emptyContainer.style.display = 'none';
+            }
+
+            // Show the "+ Add Tier" button
+            const tierContent = document.getElementById('tierContent');
+            if (tierContent) {
+                // Add the "+ Add Tier" button at the end
+                const addTierBtn = document.createElement('button');
+                addTierBtn.className = 'btn-secondary mt-3';
+                addTierBtn.textContent = '+ Add Tier';
+                addTierBtn.onclick = openAddTierModal;
+                tierContent.appendChild(addTierBtn);
+            }
+
+            showNotification('Ready to create custom tiers. Click "+ Add Tier" to get started!');
+        }
+
+        function openAddTierModal() {
+            openModal('createFolderModal'); // Reuse modal
+            const titleEl = document.querySelector('#createFolderModal h2');
+            const inputEl = document.getElementById('folderNameInput');
+
+            titleEl.textContent = 'Add New Tier';
+            inputEl.placeholder = 'Enter tier name (e.g., S, A, B, Custom)...';
+            inputEl.value = '';
+            inputEl.focus();
+
+            // Setup Enter key to submit
+            inputEl.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    const tierName = inputEl.value.trim();
+                    if (tierName) {
+                        addTier(tierName);
+                        closeModal('createFolderModal');
+                    }
+                }
+            };
+        }
+
+        function addTier(tierName) {
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) return;
+
+            const newTier = {
+                id: generateId(),
+                name: tierName,
+                items: []
+            };
+
+            if (appState.currentTab === 'manga') {
+                folder.data.mangaTiers.push(newTier);
+            } else {
+                folder.data.authorTiers.push(newTier);
+            }
+
+            saveDataToStorage();
+            renderTierContent();
+            showNotification(`Tier "${tierName}" created`);
+        }
+
+        function moveTierUp(tierId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = appState.currentTab === 'manga' ? folder.data.mangaTiers : folder.data.authorTiers;
+            const index = tiers.findIndex(t => t.id === tierId);
+
+            if (index > 0) {
+                [tiers[index - 1], tiers[index]] = [tiers[index], tiers[index - 1]];
+                saveDataToStorage();
+                renderTierContent();
+            }
+        }
+
+        function moveTierDown(tierId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = appState.currentTab === 'manga' ? folder.data.mangaTiers : folder.data.authorTiers;
+            const index = tiers.findIndex(t => t.id === tierId);
+
+            if (index < tiers.length - 1) {
+                [tiers[index], tiers[index + 1]] = [tiers[index + 1], tiers[index]];
+                saveDataToStorage();
+                renderTierContent();
+            }
+        }
+
+        function deleteTier(tierId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = appState.currentTab === 'manga' ? folder.data.mangaTiers : folder.data.authorTiers;
+            const tierIndex = tiers.findIndex(t => t.id === tierId);
+
+            if (tierIndex !== -1) {
+                const confirmTitle = document.getElementById('confirmTitle');
+                const confirmMessage = document.getElementById('confirmMessage');
+                const confirmYesBtn = document.getElementById('confirmYesBtn');
+
+                confirmTitle.textContent = 'Delete Tier?';
+                confirmMessage.textContent = 'This will permanently delete this tier and all its items. Continue?';
+                confirmYesBtn.textContent = 'Yes, Delete Tier';
+                confirmYesBtn.onclick = () => {
+                    tiers.splice(tierIndex, 1);
+                    saveDataToStorage();
+                    renderTierContent();
+                    closeModal('confirmModal');
+                    showNotification('Tier deleted');
+                };
+
+                openModal('confirmModal');
+            }
+        }
+
+        // ===== ITEM MANAGEMENT =====
+        let editingItem = { tierId: null, itemId: null };
+
+        function openAddItemModal() {
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) return;
+
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+            if (tiers.length === 0) {
+                showNotification('Please create a tier first');
+                return;
+            }
+
+            const tierName = tiers[0].name;
+            document.getElementById('addItemTierName').textContent = tierName;
+
+            // Reset form
+            document.getElementById('itemNameInput').value = '';
+            document.getElementById('itemSubtitleInput').value = '';
+            document.getElementById('itemImageUrlInput').value = '';
+            document.getElementById('itemImageUpload').value = '';
+            document.getElementById('imagePreview').classList.add('hidden');
+
+            appState.selectedTierId = tiers[0].id;
+            openModal('addItemModal');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageUpload = document.getElementById('itemImageUpload');
+            if (imageUpload) {
+                imageUpload.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        try {
+                            const compressedImage = await compressImage(file);
+                            document.getElementById('itemImageUrlInput').value = compressedImage;
+                            showImagePreview(compressedImage, 'imagePreview');
+                        } catch (err) {
+                            showNotification('Failed to process image: ' + err.message);
+                        }
+                    }
+                });
+            }
+
+            const editImageUpload = document.getElementById('editItemImageUpload');
+            if (editImageUpload) {
+                editImageUpload.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        try {
+                            const compressedImage = await compressImage(file);
+                            document.getElementById('editItemImageUrlInput').value = compressedImage;
+                            showImagePreview(compressedImage, 'editImagePreview');
+                        } catch (err) {
+                            showNotification('Failed to process image: ' + err.message);
+                        }
+                    }
+                });
+            }
+        });
+
+        function showImagePreview(imageSrc, previewElementId) {
+            const preview = document.getElementById(previewElementId);
+            if (imageSrc && imageSrc.startsWith('data:')) {
+                preview.src = imageSrc;
+                preview.classList.remove('hidden');
+            }
+        }
+
+        function handleAddItem(event) {
+            event.preventDefault();
+
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+            const tierId = appState.selectedTierId || tiers[0]?.id;
+
+            if (!tierId) {
+                showNotification('Please select a tier');
+                return;
+            }
+
+            const name = document.getElementById('itemNameInput').value.trim();
+            const subtitle = document.getElementById('itemSubtitleInput').value.trim();
+            const imageUrl = document.getElementById('itemImageUrlInput').value.trim();
+
+            if (!name) {
+                showNotification('Please enter an item name');
+                return;
+            }
+
+            const tier = tiers.find(t => t.id === tierId);
+            if (!tier) return;
+
+            const newItem = {
+                id: generateId(),
+                name: name,
+                subtitle: subtitle,
+                image: imageUrl
+            };
+
+            tier.items = tier.items || [];
+            tier.items.push(newItem);
+
+            saveDataToStorage();
+            renderTierContent();
+            closeModal('addItemModal');
+            showNotification(`Added "${name}" to ${tier.name} tier`);
+        }
+
+        function handleEditItem(event) {
+            event.preventDefault();
+
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+            const tier = tiers.find(t => t.id === editingItem.tierId);
+
+            if (!tier) return;
+
+            const itemIndex = tier.items.findIndex(i => i.id === editingItem.itemId);
+            if (itemIndex === -1) return;
+
+            const name = document.getElementById('editItemNameInput').value.trim();
+            const subtitle = document.getElementById('editItemSubtitleInput').value.trim();
+            const imageUrl = document.getElementById('editItemImageUrlInput').value.trim();
+
+            if (!name) {
+                showNotification('Please enter an item name');
+                return;
+            }
+
+            tier.items[itemIndex].name = name;
+            tier.items[itemIndex].subtitle = subtitle;
+            if (imageUrl) {
+                tier.items[itemIndex].image = imageUrl;
+            }
+
+            saveDataToStorage();
+            renderTierContent();
+            closeModal('editItemModal');
+            showNotification('Item updated');
+        }
+
+        function openEditItemModal(tierId, itemId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+            const tier = tiers.find(t => t.id === tierId);
+
+            if (!tier) return;
+
+            const item = tier.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            editingItem = { tierId, itemId };
+
+            document.getElementById('editItemNameInput').value = item.name;
+            document.getElementById('editItemSubtitleInput').value = item.subtitle || '';
+            document.getElementById('editItemImageUrlInput').value = item.image || '';
+            document.getElementById('editItemImageUpload').value = '';
+
+            const preview = document.getElementById('editImagePreview');
+            if (item.image) {
+                showImagePreview(item.image, 'editImagePreview');
+            } else {
+                preview.classList.add('hidden');
+            }
+
+            openModal('editItemModal');
+        }
+
+        function deleteItem(tierId, itemId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+            const tier = tiers.find(t => t.id === tierId);
+
+            if (!tier) return;
+
+            const itemIndex = tier.items.findIndex(i => i.id === itemId);
+            if (itemIndex === -1) return;
+
+            const confirmTitle = document.getElementById('confirmTitle');
+            const confirmMessage = document.getElementById('confirmMessage');
+            const confirmYesBtn = document.getElementById('confirmYesBtn');
+
+            confirmTitle.textContent = 'Delete Item?';
+            confirmMessage.textContent = 'This will permanently delete this item. Continue?';
+            confirmYesBtn.textContent = 'Yes, Delete Item';
+            confirmYesBtn.onclick = () => {
+                tier.items.splice(itemIndex, 1);
+                saveDataToStorage();
+                renderTierContent();
+                closeModal('confirmModal');
+                showNotification('Item deleted');
+            };
+
+            openModal('confirmModal');
+        }
+
+        function moveItemToTier(fromTierId, itemId, toTierId) {
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+
+            const fromTier = tiers.find(t => t.id === fromTierId);
+            const toTier = tiers.find(t => t.id === toTierId);
+
+            if (!fromTier || !toTier) return;
+
+            const itemIndex = fromTier.items.findIndex(i => i.id === itemId);
+            if (itemIndex === -1) return;
+
+            const item = fromTier.items[itemIndex];
+            fromTier.items.splice(itemIndex, 1);
+            toTier.items = toTier.items || [];
+            toTier.items.push(item);
+
+            saveDataToStorage();
+            renderTierContent();
+            showNotification(`Moved item to ${toTier.name} tier`);
+        }
+
+        // ===== IMPORT/EXPORT =====
+        function exportFolderData() {
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) return;
+
+            const exportData = {
+                folderName: folder.name,
+                exportDate: new Date().toISOString(),
+                data: folder.data
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${folder.name.replace(/\s+/g, '_')}_export.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('Folder exported successfully');
+        }
+
+        function exportAllData() {
+            const exportData = {
+                appName: 'Tier Master OS',
+                exportDate: new Date().toISOString(),
+                version: '1.0',
+                folders: appState.folders
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tier_Master_OS_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('All data exported successfully');
+        }
+
+        function openImportModal() {
+            const fileInput = document.getElementById('importFileInput');
+            fileInput.value = '';
+            openModal('importModal');
+        }
+
+        function openImportAllModal() {
+            const fileInput = document.getElementById('importAllFileInput');
+            fileInput.value = '';
+            openModal('importAllModal');
+        }
+
+        function handleImportFolder(event) {
+            event.preventDefault();
+
+            const fileInput = document.getElementById('importFileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showNotification('Please select a file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    mergeImportedData(importedData);
+                    closeModal('importModal');
+                    fileInput.value = ''; // Clear file input after successful import
+                    showNotification('Data imported successfully');
+                } catch (err) {
+                    showNotification('Invalid JSON file: ' + err.message);
+                }
+            };
+            reader.onerror = () => {
+                showNotification('Failed to read file');
+            };
+            reader.readAsText(file);
+        }
+
+        function handleImportAllData(event) {
+            event.preventDefault();
+
+            const fileInput = document.getElementById('importAllFileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showNotification('Please select a file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    mergeAllData(importedData);
+                    closeModal('importAllModal');
+                    fileInput.value = ''; // Clear file input after successful import
+                    showNotification('All data imported and merged successfully');
+                } catch (err) {
+                    showNotification('Invalid JSON file: ' + err.message);
+                }
+            };
+            reader.onerror = () => {
+                showNotification('Failed to read file');
+            };
+            reader.readAsText(file);
+        }
+
+        function mergeImportedData(importedData) {
+            const folder = getFolderById(appState.currentFolder);
+            if (!folder) return;
+
+            const mangaTiers = importedData.data?.mangaTiers || [];
+            const authorTiers = importedData.data?.authorTiers || [];
+
+            // Merge manga tiers
+            mangaTiers.forEach(importedTier => {
+                let existingTier = folder.data.mangaTiers.find(t => t.name === importedTier.name);
+
+                if (!existingTier) {
+                    existingTier = {
+                        id: generateId(),
+                        name: importedTier.name,
+                        items: []
+                    };
+                    folder.data.mangaTiers.push(existingTier);
+                }
+
+                // Merge items (skip duplicates by name)
+                (importedTier.items || []).forEach(importedItem => {
+                    const itemExists = existingTier.items.some(i => i.name === importedItem.name && i.id === importedItem.id);
+                    if (!itemExists) {
+                        existingTier.items.push(importedItem);
+                    }
+                });
+            });
+
+            // Merge author tiers
+            authorTiers.forEach(importedTier => {
+                let existingTier = folder.data.authorTiers.find(t => t.name === importedTier.name);
+
+                if (!existingTier) {
+                    existingTier = {
+                        id: generateId(),
+                        name: importedTier.name,
+                        items: []
+                    };
+                    folder.data.authorTiers.push(existingTier);
+                }
+
+                // Merge items (skip duplicates by name)
+                (importedTier.items || []).forEach(importedItem => {
+                    const itemExists = existingTier.items.some(i => i.name === importedItem.name && i.id === importedItem.id);
+                    if (!itemExists) {
+                        existingTier.items.push(importedItem);
+                    }
+                });
+            });
+
+            saveDataToStorage();
+            renderTierContent();
+        }
+
+        function mergeAllData(importedData) {
+            const importedFolders = importedData.folders || [];
+            let mergedCount = 0;
+
+            importedFolders.forEach(importedFolder => {
+                // Check if folder with same ID exists
+                let existingFolder = appState.folders.find(f => f.id === importedFolder.id);
+
+                if (existingFolder) {
+                    // Folder ID already exists, rename and add as new
+                    const newName = `${importedFolder.name} (Imported)`;
+                    importedFolder.id = generateId();
+                    importedFolder.name = newName;
+                    appState.folders.push(importedFolder);
+                    mergedCount++;
+                } else {
+                    // Check if folder with same name exists
+                    existingFolder = appState.folders.find(f => f.name === importedFolder.name);
+
+                    if (existingFolder) {
+                        // Rename imported folder to avoid conflict
+                        importedFolder.id = generateId();
+                        importedFolder.name = `${importedFolder.name} (Imported)`;
+                        appState.folders.push(importedFolder);
+                        mergedCount++;
+                    } else {
+                        // New folder, just add it
+                        appState.folders.push(importedFolder);
+                        mergedCount++;
+                    }
+                }
+            });
+
+            saveDataToStorage();
+            renderDashboard();
+            showNotification(`Merged ${mergedCount} folder(s) successfully`);
+        }
+        function createItemCard(tierId, item) {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.title = `${item.name}${item.subtitle ? ' - ' + item.subtitle : ''}`;
+            card.draggable = true;
+            card.dataset.itemId = item.id;
+            card.dataset.tierId = tierId;
+
+            const hasImage = item.image && item.image.trim().length > 0;
+
+            if (hasImage) {
+                const img = document.createElement('img');
+                img.src = item.image;
+                img.className = 'item-card-image';
+                img.onerror = () => {
+                    card.innerHTML = createCardFallback(item.name);
+                };
+                card.appendChild(img);
+            } else {
+                card.innerHTML = createCardFallback(item.name);
+            }
+
+            // Add overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'item-card-overlay';
+            overlay.innerHTML = `
+                <h4>${escapeHtml(item.name)}</h4>
+                ${item.subtitle ? `<p>${escapeHtml(item.subtitle)}</p>` : ''}
+            `;
+            card.appendChild(overlay);
+
+            // Add menu button
+            const menuBtn = document.createElement('button');
+            menuBtn.className = 'item-card-menu';
+            menuBtn.textContent = '⋮';
+            menuBtn.onclick = (e) => {
+                e.stopPropagation();
+                openItemContextMenu(e, tierId, item);
+            };
+            card.appendChild(menuBtn);
+
+            // Click to copy
+            card.addEventListener('click', () => {
+                copyToClipboard(item.name);
+            });
+
+            return card;
+        } function createCardFallback(name) {
+            const firstLetter = (name.charAt(0) || '?').toUpperCase();
+            const colors = ['#a78bfa', '#ec4899', '#f97316', '#06b6d4', '#8b5cf6'];
+            const color = colors[firstLetter.charCodeAt(0) % colors.length];
+
+            return `<div class="item-card-fallback" style="background: linear-gradient(135deg, ${color} 0%, rgba(236, 72, 153, 0.8) 100%);">${firstLetter}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function openItemContextMenu(event, tierId, item) {
+            // Remove existing context menu
+            const existing = document.querySelector('.context-menu');
+            if (existing) existing.remove();
+
+            const folder = getFolderById(appState.currentFolder);
+            const tiers = getTierData(appState.currentFolder, appState.currentTab);
+
+            const menu = document.createElement('div');
+            menu.className = 'context-menu';
+            menu.style.left = event.clientX + 'px';
+            menu.style.top = event.clientY + 'px';
+
+            // Move to tier option
+            if (tiers.length > 1) {
+                tiers.forEach(tier => {
+                    if (tier.id !== tierId) {
+                        const moveBtn = document.createElement('button');
+                        moveBtn.className = 'context-menu-item';
+                        moveBtn.textContent = `Move to ${tier.name}`;
+                        moveBtn.onclick = () => {
+                            moveItemToTier(tierId, item.id, tier.id);
+                            menu.remove();
+                        };
+                        menu.appendChild(moveBtn);
+                    }
+                });
+
+                const divider = document.createElement('div');
+                divider.style.height = '1px';
+                divider.style.background = 'rgba(167, 139, 250, 0.1)';
+                menu.appendChild(divider);
+            }
+
+            // Edit button
+            const editBtn = document.createElement('button');
+            editBtn.className = 'context-menu-item';
+            editBtn.textContent = 'Edit';
+            editBtn.onclick = () => {
+                openEditItemModal(tierId, item.id);
+                menu.remove();
+            };
+            menu.appendChild(editBtn);
+
+            // Delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'context-menu-item danger';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => {
+                deleteItem(tierId, item.id);
+                menu.remove();
+            };
+            menu.appendChild(deleteBtn);
+
+            document.body.appendChild(menu);
+
+            // Close menu on click outside
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target)) {
+                    menu.remove();
+                    document.removeEventListener('click', closeMenu);
+                }
+            };
+            setTimeout(() => document.addEventListener('click', closeMenu), 0);
+        }
+
+        // ===== DRAG & DROP SYSTEM (DESKTOP) =====
+        let draggedItem = null;
+        let draggedFromTierId = null;
+
+        function enableDragAndDrop() {
+            // Re-attach drag events after re-render
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.item-card');
+                cards.forEach(card => {
+                    card.addEventListener('dragstart', handleCardDragStart);
+                    card.addEventListener('dragend', handleCardDragEnd);
+                    card.addEventListener('dragover', (e) => e.preventDefault());
+                });
+
+                const tierItems = document.querySelectorAll('.tier-items');
+                tierItems.forEach(container => {
+                    container.addEventListener('dragover', handleTierDragOver);
+                    container.addEventListener('dragleave', handleTierDragLeave);
+                    container.addEventListener('drop', (e) => handleTierDrop(e, container));
+                });
+            }, 0);
+        }
+
+        function handleCardDragStart(e) {
+            draggedItem = this.dataset.itemId;
+            draggedFromTierId = this.dataset.tierId;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        }
+
+        function handleCardDragEnd(e) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.tier-items.drag-over').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+        }
+
+        function handleTierDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (draggedItem) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleTierDragLeave(e) {
+            if (e.target === this) {
+                this.classList.remove('drag-over');
+            }
+        }
+
+        function handleTierDrop(e, container) {
+            e.preventDefault();
+            e.stopPropagation();
+            container.classList.remove('drag-over');
+
+            if (draggedItem && draggedFromTierId) {
+                const tierId = container.dataset.tierId;
+                if (tierId && tierId !== draggedFromTierId) {
+                    moveItemToTier(draggedFromTierId, draggedItem, tierId);
+                }
+            }
+            draggedItem = null;
+            draggedFromTierId = null;
+        }
+
+        // ===== MOBILE TOUCH & DRAG SYSTEM =====
+        let touchStartTime = 0;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchItem = null;
+        let touchTierId = null;
+        let ghostElement = null;
+        let isLongPress = false;
+
+        function setupTouchDrag() {
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.item-card');
+                cards.forEach(card => {
+                    card.addEventListener('touchstart', handleTouchStart);
+                    card.addEventListener('touchmove', handleTouchMove);
+                    card.addEventListener('touchend', handleTouchEnd);
+                });
+            }, 0);
+        }
+
+        function handleTouchStart(e) {
+            touchStartTime = Date.now();
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchItem = this.dataset.itemId;
+            touchTierId = this.dataset.tierId;
+            isLongPress = false;
+
+            // Long press detection
+            const longPressTimeout = setTimeout(() => {
+                if (!isLongPress && touchItem) {
+                    isLongPress = true;
+                    document.body.style.overflow = 'hidden';
+                    createGhostElement(this, e.touches[0]);
+                }
+            }, APP_CONFIG.longPressDuration);
+
+            this.dataset.longPressTimeout = longPressTimeout;
+        }
+
+        function handleTouchMove(e) {
+            if (!isLongPress) return;
+
+            e.preventDefault();
+            const touch = e.touches[0];
+
+            if (ghostElement) {
+                ghostElement.style.left = (touch.clientX - 60) + 'px';
+                ghostElement.style.top = (touch.clientY - 80) + 'px';
+
+                // Check for drop zone
+                const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const tierContainer = elementBelow?.closest('.tier-items');
+
+                document.querySelectorAll('.tier-items.drag-over').forEach(el => {
+                    el.classList.remove('drag-over');
+                });
+
+                if (tierContainer) {
+                    tierContainer.classList.add('drag-over');
+                }
+            }
+        }
+
+        function handleTouchEnd(e) {
+            clearTimeout(this.dataset.longPressTimeout);
+
+            if (isLongPress && ghostElement) {
+                const touch = e.changedTouches[0];
+                const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const tierContainer = elementBelow?.closest('.tier-items');
+
+                if (tierContainer && touchTierId) {
+                    const tierId = tierContainer.dataset.tierId;
+                    if (tierId && tierId !== touchTierId) {
+                        moveItemToTier(touchTierId, touchItem, tierId);
+                    }
+                }
+
+                ghostElement.remove();
+                ghostElement = null;
+                document.querySelectorAll('.tier-items.drag-over').forEach(el => {
+                    el.classList.remove('drag-over');
+                });
+            }
+
+            document.body.style.overflow = '';
+            isLongPress = false;
+            touchItem = null;
+            touchTierId = null;
+        }
+
+        function createGhostElement(sourceCard, touch) {
+            ghostElement = document.createElement('div');
+            ghostElement.className = 'drag-ghost';
+            ghostElement.innerHTML = sourceCard.innerHTML;
+            ghostElement.style.left = (touch.clientX - 60) + 'px';
+            ghostElement.style.top = (touch.clientY - 80) + 'px';
+
+            const ghostCard = document.createElement('div');
+            ghostCard.className = 'drag-ghost-card';
+            ghostCard.style.background = window.getComputedStyle(sourceCard).background;
+            ghostElement.appendChild(ghostCard);
+
+            document.body.appendChild(ghostElement);
+        }
+
+        // ===== CROSS-TAB SYNC =====
+        function setupCrossTabSync() {
+            window.addEventListener('storage', (e) => {
+                if (e.key === APP_CONFIG.storageKey) {
+                    console.log('Data updated in another tab, refreshing...');
+                    loadDataFromStorage();
+                    if (appState.currentFolder) {
+                        renderTierManager();
+                    } else {
+                        renderDashboard();
+                    }
+                    updateStorageBar();
+                }
+            });
+        }
+
+        // ===== PERFORMANCE OPTIMIZATIONS =====
+        let saveTimeout;
+        const originalSave = saveDataToStorage;
+
+        function debouncedSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                originalSave();
+            }, 300);
+        }
+
+        // Override saveDataToStorage for debouncing
+        saveDataToStorage = debouncedSave;
+
+        // ===== EVENT LISTENERS =====
+        function setupEventListeners() {
+            // Close modal on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal.active').forEach(modal => {
+                        modal.classList.remove('active');
+                    });
+                }
+            });
+
+            // Close modal on backdrop click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+
+            // Setup cross-tab sync
+            setupCrossTabSync();
+        }
+
+        // ===== START APP =====
+        window.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+
+</html>
