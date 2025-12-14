@@ -391,5 +391,5 @@ Built with pure web technologies:
 
 ---
 
-**Version**: 1.0.0 (Complete)  
+**Version**: 2.1.1 (Complete)  
 **Last Updated**: December 2025
